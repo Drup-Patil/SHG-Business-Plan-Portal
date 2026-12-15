@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { font-size: 16px; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    background-image:
+      radial-gradient(60rem 30rem at 100% -10%, rgb(255 192 107 / 0.16), transparent 60%),
+      radial-gradient(50rem 30rem at -10% 0%, rgb(54 196 131 / 0.12), transparent 60%);
+    background-attachment: fixed;
+  }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  ::selection { @apply bg-marigold-200 text-ink; }
+  :focus-visible { @apply outline-none ring-4 ring-marigold-300/70 ring-offset-2 ring-offset-paper; }
+}
+
+@layer components {
+  /* Frosted glass panel for overlays on photos */
+  .glass { @apply bg-white/10 ring-1 ring-white/25 backdrop-blur-md; }
+  .glass-light { @apply bg-white/80 ring-1 ring-white/60 backdrop-blur-xl; }
+  .eyebrow { @apply inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold; }
+  .text-gradient { @apply bg-saffron-grad bg-clip-text text-transparent; }
+  .section { @apply mx-auto max-w-6xl px-4 sm:px-6; }
+  .shine { position: relative; overflow: hidden; }
+  .shine::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.25) 50%, transparent 70%);
+    background-size: 200% 100%; animation: shimmer 3.5s linear infinite; pointer-events: none;
+  }
+}
+
+/* Soft dotted texture */
+.bg-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+/* Rangoli-inspired pattern for bands and empty areas */
+.bg-rangoli {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1.2'%3E%3Ccircle cx='32' cy='32' r='10'/%3E%3Cpath d='M32 14c4 6 4 12 0 18-4-6-4-12 0-18zM32 50c-4-6-4-12 0-18 4 6 4 12 0 18zM14 32c6-4 12-4 18 0-6 4-12 4-18 0zM50 32c-6 4-12 4-18 0 6-4 12-4 18 0z'/%3E%3Ccircle cx='0' cy='0' r='4'/%3E%3Ccircle cx='64' cy='0' r='4'/%3E%3Ccircle cx='0' cy='64' r='4'/%3E%3Ccircle cx='64' cy='64' r='4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

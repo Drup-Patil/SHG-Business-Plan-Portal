@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head><meta charset="utf-8"><title>{{ plan.plan_no }}</title>
+<style>{% include "_base.css.j2" %}
+body { font-size: 11pt; }
+.head { background: linear-gradient(135deg, #0a8853, #03271a); color: #fff; border-radius: 10pt; padding: 12pt 16pt; }
+.head h1 { font-size: 20pt; }
+.head p { margin: 3pt 0 0; color: #d2f8e3; }
+.big { display: flex; gap: 8pt; margin-top: 10pt; }
+.big .kpi .v { font-size: 16pt; }
+h2 { font-size: 13pt; }
+</style></head>
+<body>
+{% if draft %}<div class="watermark">{{ L.draft }}</div>{% endif %}
+<div class="head">
+  <h1>{{ data.details.title }}</h1>
+  <p>{{ shg.name }} · {{ shg.village }} · {{ L.plan_no }} {{ plan.plan_no }}</p>
+</div>
+<p style="margin-top:8pt"><span class="badge {{ viability.level }}">{{ L.viability }}: {{ viability_label }}</span></p>
+
+<h2>{{ L.what_we_do }}</h2>
+<p>{{ data.details.products or data.details.title }}</p>
+<dl class="kv"><div><dt>{{ L.per_day }}:</dt><dd>{{ data.production.units_per_day }} {{ unit }}</dd></div><div><dt>{{ L.days }}:</dt><dd>{{ data.production.working_days }}</dd></div><div><dt>{{ L.selling_price }}:</dt><dd>{{ r.selling_price|inr }} / {{ unit }}</dd></div><div><dt>{{ L.cost_unit }}:</dt><dd>{{ r.cost_per_unit|inr }}</dd></div></dl>
+
+<h2>{{ L.money_needed }}</h2>
+<div class="big">
+  <div class="kpi"><div class="k">{{ L.project_cost }}</div><div class="v">{{ r.total_project_cost|inr }}</div></div>
+  <div class="kpi"><div class="k">{{ L.own }}</div><div class="v">{{ data.funding.own_contribution|inr }}</div></div>
+  <div class="kpi"><div class="k">{{ L.bank_loan }}</div><div class="v">{{ data.funding.bank_loan.amount|inr }}</div></div>
+  <div class="kpi"><div class="k">{{ L.subsidy }}</div><div class="v">{{ data.funding.subsidy|inr }}</div></div>
+</div>
+
+<h2>{{ L.what_we_earn }}</h2>
+<div class="big">
+  <div class="kpi"><div class="k">{{ L.avg_profit }}</div><div class="v">{{ r.avg_monthly_net_profit|inr }}</div></div>
+  <div class="kpi"><div class="k">{{ L.per_member }}</div><div class="v">{{ r.profit_share_per_member|inr if r.profit_share_per_member is not none else L.none }}</div></div>
+  <div class="kpi"><div class="k">{{ L.breakeven }}</div><div class="v">{{ r.breakeven_units_per_month if r.breakeven_units_per_month is not none else L.none }} {{ unit }}</div></div>
+</div>
+
+<h2>{{ L.repay }}</h2>
+<div class="big">
+  <div class="kpi"><div class="k">{{ L.emi }}</div><div class="v">{{ r.emi_bank|inr }}</div></div>
+  <div class="kpi"><div class="k">{{ L.tenure }}</div><div class="v">{{ data.funding.bank_loan.tenure_months }} {{ L.months }}</div></div>
+  <div class="kpi"><div class="k">{{ L.payback }}</div><div class="v">{% if r.payback_months is not none %}{{ r.payback_months|round(1) }} {{ L.months }}{% else %}{{ L.never }}{% endif %}</div></div>
+</div>
+
+{% if viability.suggestions %}<h2>{{ L.suggestions }}</h2>{% for x in viability.suggestions %}<div class="note">{{ x[msg] }}</div>{% endfor %}{% endif %}
+<h2>{{ L.remember }}</h2>
+<div class="note">{{ L.remember_text }}</div>
+<p class="muted" style="margin-top:10pt">{{ L.generated }}: {{ today }} · {{ L.sample }}</p>
+</body>
+</html>
