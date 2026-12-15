@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head><meta charset="utf-8"><title>{{ plan.plan_no }}</title>
+<style>{% include "_base.css.j2" %}
+.cover { page: cover; height: 297mm; padding: 28mm 20mm; color: #fff; position: relative;
+  background: linear-gradient(150deg, #0a8853 0%, #086c45 45%, #03271a 100%); }
+.cover .band { position: absolute; left: 0; right: 0; bottom: 0; height: 9mm; background: linear-gradient(90deg, #ffc06b, #ff800b, #f06401); }
+.cover .eyebrow { display: inline-block; font-size: 9pt; padding: 3pt 10pt; border-radius: 10pt; background: rgba(255,255,255,.14); }
+.cover h1 { font-size: 30pt; margin-top: 70mm; }
+.cover .sub { font-size: 13pt; margin-top: 6pt; color: #d2f8e3; }
+.cover table { margin-top: 18mm; width: 70%; }
+.cover td { border-bottom: 0.5pt solid rgba(255,255,255,.25); color: #fff; padding: 5pt 0; }
+.cover td.k { color: #a8efca; width: 40%; }
+</style></head>
+<body>
+{% if draft %}<div class="watermark">{{ L.draft }}</div>{% endif %}
+
+<div class="cover">
+  <span class="eyebrow">{{ L.project }}</span>
+  <h1>{{ data.details.title }}</h1>
+  <div class="sub">{{ L.doc_title }}</div>
+  <table>
+    <tr><td class="k">{{ L.prepared_for }}</td><td>{{ shg.name }}</td></tr>
+    <tr><td class="k">{{ L.village }} / {{ L.gp }}</td><td>{{ shg.village }} · {{ gp_name }}</td></tr>
+    <tr><td class="k">{{ L.taluka }}</td><td>{{ L.taluka_val }}</td></tr>
+    <tr><td class="k">{{ L.plan_no }}</td><td>{{ plan.plan_no }} · {{ L.version }} {{ version.version_no }}</td></tr>
+    <tr><td class="k">{{ L.status }}</td><td>{{ status_label }}</td></tr>
+    <tr><td class="k">{{ L.date }}</td><td>{{ today }}</td></tr>
+  </table>
+  <p style="margin-top: 20mm; color: #a8efca; font-size: 8.5pt;">{{ L.sample }}</p>
+  <div class="band"></div>
+</div>
+
+<section>
+  <h2><span class="n">1</span> {{ L.s_exec }}</h2>
+  <p><span class="badge {{ viability.level }}">{{ L.viability }}: {{ viability_label }}</span></p>
+  <div class="grid">
+    <div class="kpi"><div class="k">{{ L.project_cost }}</div><div class="v">{{ r.total_project_cost|inr }}</div></div>
+    <div class="kpi"><div class="k">{{ L.bank_loan }}</div><div class="v">{{ data.funding.bank_loan.amount|inr }}</div></div>
+    <div class="kpi"><div class="k">{{ L.subsidy }}</div><div class="v">{{ data.funding.subsidy|inr }}</div></div>
+    <div class="kpi"><div class="k">{{ L.avg_profit }}</div><div class="v">{{ r.avg_monthly_net_profit|inr }}</div></div>
+    <div class="kpi"><div class="k">{{ L.payback }}</div><div class="v">{% if r.payback_months is not none %}{{ r.payback_months|round(1) }} {{ L.months }}{% else %}{{ L.never }}{% endif %}</div></div>
+    <div class="kpi"><div class="k">{{ L.dscr }}</div><div class="v">{{ "%.2f"|format(r.avg_dscr) if r.avg_dscr is not none else L.none }}</div></div>
+  </div>
+  {% for x in viability.reasons %}<div class="note">{{ x[msg] }}</div>{% endfor %}
+  {% if viability.suggestions %}<h3>{{ L.suggestions }}</h3>{% for x in viability.suggestions %}<div class="note">{{ x[msg] }}</div>{% endfor %}{% endif %}
+</section>
+
+<section>
+  <h2><span class="n">2</span> {{ L.s_shg }}</h2>
+  <dl class="kv">
+    <div><dt>{{ L.shg }}:</dt><dd>{{ shg.name }}</dd></div>
+    <div><dt>{{ L.village }}:</dt><dd>{{ shg.village }}</dd></div>
+    <div><dt>{{ L.gp }}:</dt><dd>{{ gp_name }}</dd></div>
+    <div><dt>{{ L.formation }}:</dt><dd>{{ shg.formation_date.strftime('%d/%m/%Y') if shg.formation_date else L.none }}</dd></div>
+    <div><dt>{{ L.members_n }}:</dt><dd>{{ member_count }}</dd></div>
+    <div><dt>{{ L.savings }}:</dt><dd>{{ shg.total_savings|inr }}</dd></div>
+    <div><dt>{{ L.vo }}:</dt><dd>{{ shg.vo_name or L.none }}</dd></div>
+    <div><dt>{{ L.bank_ac }}:</dt><dd>{{ shg.bank_account_masked or L.none }}</dd></div>
+    <div><dt>{{ L.repayment }}:</dt><dd>{{ repayment_label }}</dd></div>
+    <div><dt>{{ L.applicant }}:</dt><dd>{{ applicant_label }}</dd></div>
+  </dl>
+  {% if office %}<h3>{{ L.role }}</h3>
+  <table><tr><th>{{ L.name }}</th><th>{{ L.role }}</th></tr>
+  {% for m in office %}<tr><td>{{ m.name }}</td><td>{{ m.role }}</td></tr>{% endfor %}</table>{% endif %}
+  {% if promoters %}<h3>{{ L.promoters }}</h3>
+  <table><tr><th>{{ L.name }}</th><th>{{ L.role }}</th><th>{{ L.work }}</th><th class="num">{{ L.wage }}</th></tr>
+  {% for m in promoters %}<tr><td>{{ m.name }}</td><td>{{ m.role }}</td><td>{{ m.work }}</td><td class="num">{{ m.wage|inr }}</td></tr>{% endfor %}</table>{% endif %}
+</section>
+
+<section>
+  <h2><span class="n">3</span> {{ L.s_project }}</h2>
+  <dl class="kv">
+    <div><dt>{{ L.business }}:</dt><dd>{{ data.details.title }}</dd></div>
+    <div><dt>{{ L.products }}:</dt><dd>{{ data.details.products or L.none }}</dd></div>
+    <div><dt>{{ L.place }}:</dt><dd>{{ data.details.place or L.none }}</dd></div>
+    <div><dt>{{ L.start }}:</dt><dd>{{ data.details.start_month }}</dd></div>
+    <div><dt>{{ L.unit_status }}:</dt><dd>{{ unit_status_label }}</dd></div>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">4</span> {{ L.s_cost }}</h2>
+  <table>
+    <tr><th>{{ L.item }}</th><th>{{ L.kind }}</th><th class="num">{{ L.qty }}</th><th class="num">{{ L.rate }}</th><th class="num">{{ L.amount }}</th></tr>
+    {% for i in capital %}<tr><td>{{ i.name }}</td><td>{{ i.kind }}</td><td class="num">{{ i.qty|round(2) }}</td><td class="num">{{ i.rate|inr }}</td><td class="num">{{ i.amount|inr }}</td></tr>{% endfor %}
+    <tr class="total"><td colspan="4">{{ L.capital_total }}</td><td class="num">{{ r.total_capital_cost|inr }}</td></tr>
+    <tr><td colspan="4">{{ L.wc }} ({{ L.wc_months.replace('{n}', data.production.working_capital_months|string) }})</td><td class="num">{{ r.working_capital|inr }}</td></tr>
+    <tr class="total"><td colspan="4">{{ L.project_cost }}</td><td class="num">{{ r.total_project_cost|inr }}</td></tr>
+  </table>
+  <h3>{{ L.cost_breakup }}</h3>
+  <table class="donut"><tr><td style="width:170pt">{{ chart_cost|safe }}</td><td>
+    {% for x in cost_legend %}<div class="lg"><span class="sw" style="background: {{ x.color }}"></span>{{ x.label }} — {{ x.pct }}%</div>{% endfor %}
+  </td></tr></table>
+</section>
+
+<section>
+  <h2><span class="n">5</span> {{ L.s_finance }}</h2>
+  {% set f = data.funding %}
+  <table>
+    <tr><th>{{ L.item }}</th><th class="num">{{ L.interest }}</th><th class="num">{{ L.tenure }}</th><th class="num">{{ L.emi }}</th><th class="num">{{ L.amount }}</th></tr>
+    <tr><td>{{ L.own }}</td><td></td><td></td><td></td><td class="num">{{ f.own_contribution|inr }}</td></tr>
+    {% if f.shg_loan.amount %}<tr><td>{{ L.shg_loan }}</td><td class="num">{{ f.shg_loan.annual_rate|pct }}</td><td class="num">{{ f.shg_loan.tenure_months }} {{ L.months }}</td><td class="num">{{ r.emi_shg|inr }}</td><td class="num">{{ f.shg_loan.amount|inr }}</td></tr>{% endif %}
+    <tr><td>{{ L.bank_loan }}</td><td class="num">{{ f.bank_loan.annual_rate|pct }}</td><td class="num">{{ f.bank_loan.tenure_months }} {{ L.months }}</td><td class="num">{{ r.emi_bank|inr }}</td><td class="num">{{ f.bank_loan.amount|inr }}</td></tr>
+    <tr><td>{{ L.subsidy }}{% if scheme_name %} — {{ scheme_name }}{% endif %}</td><td></td><td></td><td></td><td class="num">{{ f.subsidy|inr }}</td></tr>
+    <tr class="total"><td colspan="4">{{ L.total }}</td><td class="num">{{ r.means_of_finance|inr }}</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">6</span> {{ L.s_production }}</h2>
+  <dl class="kv">
+    <div><dt>{{ L.unit }}:</dt><dd>{{ unit }}</dd></div>
+    <div><dt>{{ L.per_day }}:</dt><dd>{{ data.production.units_per_day }} {{ unit }}</dd></div>
+    <div><dt>{{ L.days }}:</dt><dd>{{ data.production.working_days }}</dd></div>
+    <div><dt>{{ L.utilisation }}:</dt><dd>{% for u in data.production.capacity_utilisation %}{{ u|pct }}{% if not loop.last %} / {% endif %}{% endfor %}</dd></div>
+    <div><dt>{{ L.units_month }}:</dt><dd>{{ r.units_per_month_y1 }} {{ unit }}</dd></div>
+    <div><dt>{{ L.material_cost }}:</dt><dd>{{ r.variable_cost_per_unit|inr }}</dd></div>
+    <div><dt>{{ L.fixed_month }}:</dt><dd>{{ r.fixed_monthly_costs|inr }}</dd></div>
+    <div><dt>{{ L.cost_unit }}:</dt><dd>{{ r.cost_per_unit|inr }}</dd></div>
+    <div><dt>{{ L.market_price }}:</dt><dd>{{ r.market_price|inr }}</dd></div>
+    <div><dt>{{ L.selling_price }}:</dt><dd>{{ r.selling_price|inr }}</dd></div>
+  </dl>
+  {% if raw %}<h3>{{ L.raw }} ({{ L.per }} {{ unit }})</h3>
+  <table><tr><th>{{ L.item }}</th><th class="num">{{ L.qty }}</th><th class="num">{{ L.rate }}</th><th class="num">{{ L.amount }}</th></tr>
+  {% for m in raw %}<tr><td>{{ m.name }}</td><td class="num">{{ m.qty }} {{ m.unit }}</td><td class="num">{{ m.rate|inr }}</td><td class="num">{{ m.amount|inr }}</td></tr>{% endfor %}</table>{% endif %}
+  {% if fixed %}<h3>{{ L.fixed_month }}</h3>
+  <table>{% for x in fixed %}<tr><td>{{ x.name }}</td><td class="num">{{ x.monthly|inr }}</td></tr>{% endfor %}</table>{% endif %}
+</section>
+
+<section>
+  <h2><span class="n">7</span> {{ L.s_projection }}</h2>
+  <table>
+    <tr><th>{{ L.year }}</th><th class="num">{{ L.units }}</th><th class="num">{{ L.revenue }}</th><th class="num">{{ L.running }}</th><th class="num">{{ L.depreciation }}</th><th class="num">{{ L.interest }}</th><th class="num">{{ L.net_profit }}</th></tr>
+    {% for y in r.years %}<tr><td>{{ L.year }} {{ y.year }}</td><td class="num">{{ y.units }}</td><td class="num">{{ y.revenue|inr }}</td><td class="num">{{ y.running_cost|inr }}</td><td class="num">{{ y.depreciation|inr }}</td><td class="num">{{ y.interest|inr }}</td><td class="num"><b>{{ y.net_profit|inr }}</b></td></tr>{% endfor %}
+  </table>
+  <h3>{{ L.profit_trend }}</h3>
+  <div class="chart">{{ chart_profit|safe }}</div>
+</section>
+
+<section>
+  <h2><span class="n">8</span> {{ L.s_breakeven }}</h2>
+  <dl class="kv">
+    <div><dt>{{ L.breakeven }}:</dt><dd>{% if r.breakeven_units_per_month is not none %}{{ r.breakeven_units_per_month }} {{ unit }}{% if breakeven_pct %} ({{ breakeven_pct }}%){% endif %}{% else %}{{ L.none }}{% endif %}</dd></div>
+    <div><dt>{{ L.avg_profit }}:</dt><dd>{{ r.avg_monthly_net_profit|inr }}</dd></div>
+    <div><dt>{{ L.payback }}:</dt><dd>{% if r.payback_months is not none %}{{ r.payback_months|round(1) }} {{ L.months }}{% else %}{{ L.never }}{% endif %}</dd></div>
+    <div><dt>{{ L.dscr }}:</dt><dd>{{ "%.2f"|format(r.avg_dscr) if r.avg_dscr is not none else L.none }}</dd></div>
+    <div><dt>{{ L.per_member }}:</dt><dd>{{ r.profit_share_per_member|inr if r.profit_share_per_member is not none else L.none }}</dd></div>
+    <div><dt>{{ L.viability }}:</dt><dd><span class="badge {{ viability.level }}">{{ viability_label }}</span></dd></div>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">9</span> {{ L.s_repayment }}</h2>
+  {% if r.repayment_schedule %}
+  <table>
+    <tr><th>{{ L.month }}</th><th class="num">{{ L.opening }}</th><th class="num">{{ L.interest }}</th><th class="num">{{ L.principal }}</th><th class="num">{{ L.emi }}</th><th class="num">{{ L.closing }}</th></tr>
+    {% for x in r.repayment_schedule %}<tr><td>{{ x.month }}</td><td class="num">{{ x.opening|inr }}</td><td class="num">{{ x.interest|inr }}</td><td class="num">{{ x.principal|inr }}</td><td class="num">{{ x.emi|inr }}</td><td class="num">{{ x.closing|inr }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p class="muted">{{ L.no_loan }}</p>{% endif %}
+</section>
+
+<section>
+  <h2><span class="n">10</span> {{ L.s_market }}</h2>
+  <dl class="kv" style="display:block">
+    <div style="width:100%"><dt>{{ L.buyers }}:</dt><dd>{{ buyers|join(', ') if buyers else L.none }}</dd></div>
+    <div style="width:100%"><dt>{{ L.selling_plan }}:</dt><dd>{{ market.selling_plan or L.none }}</dd></div>
+    <div style="width:100%"><dt>{{ L.competition }}:</dt><dd>{{ market.competition or L.none }}</dd></div>
+    <div style="width:100%"><dt>{{ L.tips }}:</dt><dd>{{ market.tips or L.none }}</dd></div>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">11</span> {{ L.s_risks }}</h2>
+  <table><tr><th>{{ L.risk }}</th><th>{{ L.solution }}</th><th>{{ L.ready }}</th></tr>
+  {% for x in risks %}<tr><td>{{ x.risk }}</td><td>{{ x.solution }}</td><td>{{ L.yes if x.checked else L.no }}</td></tr>{% else %}<tr><td colspan="3" class="muted">{{ L.none }}</td></tr>{% endfor %}</table>
+</section>
+
+<section>
+  <h2><span class="n">12</span> {{ L.s_licences }}</h2>
+  <table><tr><th>{{ L.licence }}</th><th>{{ L.authority }}</th><th class="num">{{ L.cost }}</th><th>{{ L.status }}</th></tr>
+  {% for x in licences %}<tr><td>{{ x.name }}</td><td>{{ x.authority }}</td><td class="num">{{ x.cost|inr }}</td><td>{{ x.status }}</td></tr>{% else %}<tr><td colspan="4" class="muted">{{ L.none }}</td></tr>{% endfor %}</table>
+</section>
+
+<section>
+  <h2><span class="n">13</span> {{ L.s_documents }}</h2>
+  <table>{% for d in documents %}<tr><td style="width:16pt">☐</td><td>{{ d }}</td></tr>{% endfor %}</table>
+</section>
+
+<section style="break-inside: avoid">
+  <h2><span class="n">14</span> {{ L.s_declaration }}</h2>
+  <p>{{ L.declaration }}</p>
+  <div class="sig"><div>{{ L.sig_president }}</div><div>{{ L.sig_secretary }}</div><div>{{ L.sig_crp }}</div></div>
+  <p class="muted" style="margin-top:16pt">{{ L.generated }}: {{ today }} · {{ L.sample }}</p>
+</section>
+</body>
+</html>
