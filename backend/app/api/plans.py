@@ -286,7 +286,12 @@ def save_step(
     plan = get_visible_plan(db, user, plan_id)
     ensure_editable(db, user, plan)
     model = STEP_MODELS[step_key]
-    section = model.model_validate(body).model_dump(mode="json") if model else body
+    try:
+        section = model.model_validate(body).model_dump(mode="json") if model else body
+    except ValidationError as e:
+        raise AppError(
+            "PLAN_INVALID", "Some plan values are not valid.", "आराखड्यातील काही आकडे चुकीचे आहेत.", 422
+        ) from e
     version = editable_version(db, plan, user)
     if step_key == "details":
         _check_members(db, plan, section)

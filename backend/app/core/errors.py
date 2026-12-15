@@ -46,6 +46,7 @@ def register_error_handlers(app: FastAPI) -> None:
                 "VALIDATION_ERROR",
                 "Some fields are missing or wrong.",
                 "काही माहिती चुकीची आहे किंवा भरलेली नाही.",
-                errors=exc.errors(),
+                # ctx may hold the raw exception object, which is not JSON-serialisable.
+                errors=[{k: v for k, v in e.items() if k != "ctx"} for e in exc.errors()],
             ),
         )
